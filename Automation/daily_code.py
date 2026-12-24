@@ -82,6 +82,17 @@ def download_questions():
         flush=True
     )
 
+    # Merge local extra questions (Days 95-100 -> Q145-Q150),
+    # which are not in the external question bank.
+    import json
+    extra_path = Path(__file__).resolve().parent / "extra_questions.json"
+    if extra_path.exists():
+        extra_data = json.loads(extra_path.read_text())
+        for section in extra_data.get("questionBank", []):
+            for question in section.get("questions", []):
+                if question.get("id") is not None:
+                    questions[int(question["id"])] = question
+
     return questions
 
 
